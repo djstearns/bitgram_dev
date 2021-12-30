@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "1019054630344",
+    "firebase_url": "https://bitgram-dev.firebaseio.com",
+    "project_id": "bitgram-dev",
+    "storage_bucket": "bitgram-dev.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1019054630344:android:19a2f682c0e03bd52b4cfd",
+        "android_client_info": {
+          "package_name": "com.example.bitgram"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1019054630344-hfid9d2qk0d3vkf544h28drhffrm474q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAL6h51HD3It5mtKrx29Gdt-p9PqMpdcHA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1019054630344-hfid9d2qk0d3vkf544h28drhffrm474q.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

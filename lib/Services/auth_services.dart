@@ -98,6 +98,7 @@ class AuthServices {
 
   static Future<void> setCurrentUserToMap(userId) async {
     var userMap = await getUserDetails(userId);
+    print(userMap['username']);
     UserModel().email = userMap['email'];
     UserModel().username = userMap['username'];
     UserModel().uid = userId;

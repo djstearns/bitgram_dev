@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:blurhash/blurhash.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'mediaView.dart';
 
 class ImageMsg extends StatefulWidget {
@@ -25,7 +26,8 @@ class _ImageMsgState extends State<ImageMsg> {
   }
 
   Future<void> init() async {
-    bytes = await blurHashDecode(widget.hash);
+    //bytes = await blurHashDecode(widget.hash);
+
     setState(() {
       isLoading = false;
     });
@@ -40,7 +42,7 @@ class _ImageMsgState extends State<ImageMsg> {
             height: 300,
             child: Stack(
               children: [
-                Image.memory(bytes),
+                //Image.memory(bytes),
                 GestureDetector(
                   onTap: () {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => MediaView(url: widget.url, type: "PICTURE")));
@@ -60,6 +62,7 @@ class _ImageMsgState extends State<ImageMsg> {
 
   Future<Uint8List> blurHashDecode(hash) async {
     Uint8List imageDataBytes;
+    print(hash);
     try {
       imageDataBytes = await BlurHash.decode(hash, 220, 300);
     } on PlatformException catch (e) {

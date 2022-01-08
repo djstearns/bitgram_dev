@@ -10,37 +10,85 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+
 class ConversationScreen extends StatefulWidget {
   final reciverId;
   final recieverName;
   final chatId;
+  final bool wasReceived;
   final bool isBlocked;
   final String isBlockedBy;
+
   const ConversationScreen(
       {Key key,
       @required this.reciverId,
       @required this.recieverName,
       @required this.chatId,
       @required this.isBlocked,
+       this.wasReceived,
       this.isBlockedBy})
       : super(key: key);
 
+
   @override
   _ConversationScreenState createState() => _ConversationScreenState();
+
 }
 
 class _ConversationScreenState extends State<ConversationScreen> {
+
+  Future<SharedPreferences> prefs = SharedPreferences.getInstance();
+
   final TextEditingController _messageControler = TextEditingController();
   String uid;
+  int canSendMsg;
   @override
   void initState() {
     super.initState();
+    readData();
     init();
   }
+
 
   init() async {
     print("RECIEVER ID : ${widget.reciverId}");
     uid = FirebaseAuth.instance.currentUser.uid;
+
+  }
+
+  void readData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String lastDte;
+    DateTime lastMsg;
+    int wkdy;
+    int f;
+    lastDte = prefs.getString('last_msg_sent');
+    if ( lastDte == null) {
+      setState(() => canSendMsg = 1);
+      print('what');
+    }
+    else {
+      print('last message sent: $lastDte.');
+      lastMsg = DateTime.parse(lastDte);
+      print(lastMsg);
+      //if it has been 24 hours OR if it is the next weekday
+      wkdy = lastMsg.weekday;
+      print(wkdy);
+      print(DateTime.now().difference(lastMsg).inHours);
+      print(DateTime.now().difference(lastMsg).inDays);
+      if ((DateTime.now().difference(lastMsg).inHours >= 24) ||
+          (DateTime.now().difference(lastMsg).inDays >= 1)) {
+        print('can send!');
+        f = 1;
+      } else {
+        print('cant send');
+        f = 0;
+      }
+      setState(() => canSendMsg = f);
+    }
+
   }
 
   @override
@@ -68,6 +116,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             otherBlockedMe: otherBlockedMe,
                             chatID: widget.chatId,
                             isBlocked: widget.isBlocked,
+                            //wasReceived: widget.wasReceived
                           )));
 
               if (_res != null) {
@@ -87,8 +136,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
             Container(
               child: MainMessages(chatId: widget.chatId),
             ),
-            !widget.isBlocked
+            widget.isBlocked
                 ? Container(
+                  height: Helper.setHeight(context, height: 0.06),
+                  color: Colors.grey[300],
+                  child: Center(
+                  child: Text(
+                      "You can't reply to this conversation anymore")),
+                  ):
+                    //canSendMsg == 1 ?
+                    1 == 1 ?
+                    Container(
                     margin: EdgeInsets.only(left: 5),
                     decoration: BoxDecoration(
                         border:
@@ -149,13 +207,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       ],
                     ),
                   )
-                : Container(
+                  :Container(
                     height: Helper.setHeight(context, height: 0.06),
                     color: Colors.grey[300],
                     child: Center(
                         child: Text(
-                            "You can't reply to this conversation anymore")),
-                  ),
+                            "You already sent a message today!")),
+                  )
           ],
         ),
       ),

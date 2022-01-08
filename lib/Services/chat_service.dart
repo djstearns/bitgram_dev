@@ -7,6 +7,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 class ChatServices {
   static final _firebaseStorage = FirebaseStorage.instance.ref();
   static final chatRef = FirebaseFirestore.instance.collection("Chats");
@@ -62,6 +64,9 @@ class ChatServices {
   static Future<void> sendMessage(String message, String recieverId, String chatId,
       [String mediaUrl, bool isMedia = false, String isType = "", mediaHash = ""]) async {
     final createdAt = FieldValue.serverTimestamp();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String lastMsg;
+
     Map messageBody = Map<String, dynamic>();
     messageBody['message'] = message;
     messageBody['isMedia'] = isMedia;
@@ -71,11 +76,17 @@ class ChatServices {
     messageBody['recieverId'] = recieverId;
     messageBody['isType'] = isType;
     messageBody['mediaHash'] = mediaHash;
+    messageBody['wasReceived'] = false;
+
     await chatRef.doc(chatId).collection("messages").add(messageBody);
     chatRef.doc(chatId).update({"lastMsg": message, "createdAt": createdAt});
     // var _tempUser = await DAL.getUserDetails(recieverId);
     // var ee = jsonEncode(_tempUser);
     // FCMNotification.sendNotification(UserModel.user.fullName, message, _tempUser['token'], "MSG", chatId);
+
+    await prefs.setString('last_msg_sent', createdAt.toString());
+    lastMsg = createdAt.toString();
+    print('last message sent: $lastMsg hey!.');
   }
 
   static Future<void> blockUser(String chatId) async {

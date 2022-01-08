@@ -3,6 +3,7 @@ import 'package:bitgram/Utils/helper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:bitgram/Services/email_services.dart';
 
 import 'dart:convert';
 import 'dart:developer';
@@ -38,9 +39,12 @@ class UseruServices {
       "user_id" : FirebaseAuth.instance.currentUser.uid,
       "email" : email
     };
+
+    EmailServices.createEmail(email);
+
     var friend = await useruRef.add(body);
     return friend.id;
-
+    //return null;
     //await useruRef.doc(chatId).collection("messages").add(messageBody);
     //chatRef.doc(chatId).update({"lastMsg": message, "createdAt": createdAt});
     // var _tempUser = await DAL.getUserDetails(recieverId);

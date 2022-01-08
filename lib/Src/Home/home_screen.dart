@@ -6,6 +6,9 @@ import 'package:bitgram/Widgets/custom_navigation_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:bitgram/Models/user_model.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key key}) : super(key: key);
@@ -28,8 +31,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // init();
   }
-
-  void init() async {}
 
   void onTabTapped(int index) {
     setState(() {

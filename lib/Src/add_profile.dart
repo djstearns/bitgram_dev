@@ -7,77 +7,28 @@ import 'package:bitgram/Services/auth_services.dart';
 import 'package:bitgram/Services/users_users_service.dart';
 import 'package:bitgram/Widgets/custom_text_form_field.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:bitgram/Src/Home/contacts_screen.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:bitgram/Src/contactsPage.dart';
-
-import 'Home/home_screen.dart';
-//
-// class AddProfileScreen extends StatelessWidget {
-//   final String username;
-//   final String email;
-//   final bool otherBlockedMe;
-//   final String chatID;
-//   final bool isBlocked;
-//   const AddProfileScreen({Key key, this.username, this.email, this.otherBlockedMe, this.chatID, this.isBlocked}) : super(key: key);
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return SafeArea(
-//       child: Scaffold(
-//         body: Container(
-//           margin: EdgeInsets.all(20),
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.start,
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               Text(
-//                 "Profile Details",
-//                 style: headingTextStyle.copyWith(color: primaryColor),
-//               ),
-//               SizedBox(
-//                 height: baseMargin,
-//               ),
-//               //Text(
-//               //  "Username: $username",
-//               //  style: highTextStyle.copyWith(color: Colors.black),
-//               //),
-//               Text(
-//                  "Email: Johndoe@gmail.com",
-//                  style: highTextStyle.copyWith(color: Colors.black),
-//                ),
-//               SizedBox(
-//                 height: baseMargin,
-//               ),
-//               Center(
-//               )
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class AddProfileScreen extends StatefulWidget {
   const AddProfileScreen({Key key}) : super(key: key);
 
   @override
   _AddProfileScreenState createState() => _AddProfileScreenState();
-
 }
 
 class _AddProfileScreenState extends State<AddProfileScreen> {
+
   final _formKey = GlobalKey<FormState>();
   TextEditingController emailController;
   TextEditingController usernameController;
   var currentUserId;
+
   @override
   void initState() {
     super.initState();
-
     init();
   }
 
@@ -175,17 +126,14 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
               SizedBox(
                 height: baseMargin - 10,
               ),
-              // CustomButton(
-              //   text: "Cancel",
-              //   onTap: () async {
-              //       Helper.toReplacementScreen(context, ContactsScreen());
-              //   },
-              // ),
+
             ],
           ),
         ),
       ),
     );
   }
+
+
 }
 

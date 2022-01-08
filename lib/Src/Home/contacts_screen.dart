@@ -9,6 +9,8 @@ import 'package:bitgram/Widgets/custom_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:bitgram/Src/add_profile.dart';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({Key key}) : super(key: key);
 
@@ -19,6 +21,13 @@ class ContactsScreen extends StatefulWidget {
 class _ContactsScreenState extends State<ContactsScreen> {
   var currentUserId;
   var friends;
+  FirebaseMessaging messaging;
+  String notificationText;
+
+  Future<void> _messageHandler(RemoteMessage message) async {
+    print('background message ${message.notification.body}');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +41,43 @@ class _ContactsScreenState extends State<ContactsScreen> {
         currentUserId = user.uid;
       });
     }
+
+    WidgetsFlutterBinding.ensureInitialized();
+    FirebaseMessaging.onBackgroundMessage(_messageHandler);
+    WidgetsFlutterBinding.ensureInitialized();
+    FirebaseMessaging.onBackgroundMessage(_messageHandler);
+    print('testing!!');
+    messaging = FirebaseMessaging.instance;
+    messaging.subscribeToTopic("messaging");
+    messaging.getToken().then((value) {
+      print(value);
+    });
+    FirebaseMessaging.onMessage.listen((RemoteMessage event) {
+      print("message recieved");
+      print(event.notification.body);
+      print(event.data.values);
+      showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text("Notification"),
+              content: Text(event.notification.body),
+              actions: [
+                TextButton(
+                  child: Text("Ok"),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                )
+              ],
+            );
+          });
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      print('Message clicked!');
+    });
+
+
   }
 
   @override
@@ -154,6 +200,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                       chatId: chatId,
                                       isBlocked: isBlocked,
                                       isBlockedBy: isBlockedBy,
+                                      wasReceived: null
                                     ));
                               },
                             );

@@ -7,6 +7,9 @@ import 'package:bitgram/Widgets/custom_list_tile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({Key key}) : super(key: key);
 
@@ -14,7 +17,51 @@ class MessagesScreen extends StatefulWidget {
   _MessagesScreenState createState() => _MessagesScreenState();
 }
 
+Future<void> _messageHandler(RemoteMessage message) async {
+  print('background message ${message.notification.body}');
+}
+
 class _MessagesScreenState extends State<MessagesScreen> {
+  FirebaseMessaging messaging;
+  String notificationText;
+
+  void init() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FirebaseMessaging.onBackgroundMessage(_messageHandler);
+    WidgetsFlutterBinding.ensureInitialized();
+    FirebaseMessaging.onBackgroundMessage(_messageHandler);
+    print('testing!!');
+    messaging = FirebaseMessaging.instance;
+    messaging.subscribeToTopic("messaging");
+    messaging.getToken().then((value) {
+      print(value);
+    });
+    FirebaseMessaging.onMessage.listen((RemoteMessage event) {
+      print("message recieved");
+      print(event.notification.body);
+      print(event.data.values);
+      showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text("Notification"),
+              content: Text(event.notification.body),
+              actions: [
+                TextButton(
+                  child: Text("Ok"),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                )
+              ],
+            );
+          });
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      print('Message clicked!');
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -36,6 +83,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 height: baseMargin,
               ),
               Expanded(
+
                 child: StreamBuilder(
                     stream: ChatServices.getChats(),
                     builder: (context, snapshot) {
@@ -64,6 +112,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             : ListView.builder(
                                 itemCount: snapshot.data.docs.length,
                                 itemBuilder: (context, index) {
+
                                   final lastMsg = snapshot.data.docs[index]
                                       .data()['lastMsg'];
                                   final recieverId = snapshot.data.docs[index]
